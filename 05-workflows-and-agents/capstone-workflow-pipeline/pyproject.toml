@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workflow-pipeline"
+version = "0.1.0"
+description = "多风格文章审校与改写流水线（离线可跑，--live 才调接口）"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+live = ["openai>=1.40", "python-dotenv>=1.0"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools]
+py-modules = ["workflow", "models", "router", "generator", "evaluator", "guardrails"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"

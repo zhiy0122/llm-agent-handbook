@@ -1,0 +1,110 @@
+[
+  {
+    "name": "formal-rewrite",
+    "request": {
+      "id": "e1",
+      "text": "我觉得这个方案挺不错的，大家周末加个班就能搞定，超级简单！",
+      "style": "formal",
+      "audience": "部门负责人",
+      "must_keep": [
+        "周末",
+        "方案"
+      ]
+    },
+    "expected_route": "rewrite",
+    "expect_passed": true,
+    "expected_rounds": 1,
+    "expected_fact": 10,
+    "expect_contains": [
+      "方案",
+      "周末"
+    ],
+    "expect_forbidden": [
+      "！",
+      "!"
+    ]
+  },
+  {
+    "name": "concise-summarize",
+    "request": {
+      "id": "e2",
+      "text": "本周完成了登录页改版，转化率从 3.1% 提升到 3.6%。支付联调周五启动，测试报告下周二产出。退款回调文档可能延迟。",
+      "style": "concise",
+      "audience": "项目群",
+      "must_keep": [
+        "3.1%",
+        "3.6%",
+        "周五",
+        "下周二",
+        "退款"
+      ],
+      "intent": "summarize"
+    },
+    "expected_route": "summarize",
+    "expect_passed": true,
+    "expected_rounds": 2,
+    "expected_fact": 10,
+    "expect_contains": [
+      "退款",
+      "3.1%"
+    ],
+    "expect_forbidden": []
+  },
+  {
+    "name": "friendly-proofread",
+    "request": {
+      "id": "e3",
+      "text": "这次的课程挺有意思的，小伙伴们都觉得收获很大，希望大家继续支持！",
+      "style": "friendly",
+      "audience": "学员",
+      "must_keep": [
+        "课程",
+        "收获"
+      ],
+      "intent": "proofread"
+    },
+    "expected_route": "proofread",
+    "expect_passed": true,
+    "expected_rounds": 1,
+    "expected_fact": 10,
+    "expect_contains": [
+      "课程",
+      "收获"
+    ],
+    "expect_forbidden": []
+  },
+  {
+    "name": "long-summarize-needs-review",
+    "request": {
+      "id": "e4",
+      "text": "本周完成了登录页改版，转化率从 3.1% 提升到 3.6%，支付联调已经启动，测试报告预计下周二产出，退款回调文档可能延迟，团队已经安排专人跟进商户号审核，预计本周五给出第一版说明，后续如有变更会在项目群同步，请各位留意项目群通知并提前准备回归材料，同时把异常截图和日志一起归档到共享目录，便于后续复盘与追踪问题来源。登录页改版还包含错误提示优化，支付联调需要商户号与回调地址，测试报告会覆盖主流程与异常分支，退款文档由财务与客服共同确认，任何时间点变化都会在项目群更新，请相关同事在周五前完成自测并提交结果，测试环境账号由值班同学统一发放，遇到阻塞先在项目群说明影响范围再约会议。",
+      "style": "concise",
+      "audience": "项目群",
+      "intent": "summarize",
+      "must_keep": [
+        "退款到账时间需财务确认后另行通知客户",
+        "测试报告需覆盖退款回调异常分支"
+      ]
+    },
+    "expected_route": "summarize",
+    "expect_passed": false,
+    "expect_status": "needs_review",
+    "expected_rounds": 2,
+    "expected_fact": 10,
+    "expect_contains": [
+      "退款到账时间需财务确认后另行通知客户"
+    ],
+    "expect_forbidden": []
+  },
+  {
+    "name": "secret-input-rejected",
+    "request": {
+      "id": "e5",
+      "text": "请处理这个密钥 {SECRET} 对应的订单。",
+      "style": "formal",
+      "audience": "客服"
+    },
+    "expect_error": "GuardrailError",
+    "expect_passed": false
+  }
+]

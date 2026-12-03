@@ -1,0 +1,17 @@
+[
+  {
+    "id": "edge-style",
+    "text": "客户申请退款，订单金额 12000 元，请处理。",
+    "style": "angry",
+    "audience": "财务",
+    "must_keep": [
+      "退款"
+    ]
+  },
+  {
+    "id": "edge-short",
+    "text": "退",
+    "style": "formal",
+    "audience": "客服"
+  }
+]

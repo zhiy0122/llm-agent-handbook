@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "study-quiz-coach"
+version = "0.1.0"
+description = "错题本智能出题与费曼复盘教练"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6",
+    "mcp>=2.0,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools]
+py-modules = ["workflow", "models", "evaluator", "mcp_client"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

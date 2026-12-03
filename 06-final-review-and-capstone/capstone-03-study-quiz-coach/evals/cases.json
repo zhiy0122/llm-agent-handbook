@@ -1,0 +1,27 @@
+[
+  {
+    "name": "due-selection",
+    "expected_cards": 4,
+    "expected_order": ["card-006", "card-003", "card-001", "card-002"],
+    "expected_status": "planned"
+  },
+  {
+    "name": "weak-answer-followup",
+    "card_id": "card-001",
+    "expected_rounds": 2,
+    "first_passed": false,
+    "second_passed": true
+  },
+  {
+    "name": "interval-schedule",
+    "card_id": "card-002",
+    "expected_next_review": "2026-12-18",
+    "expected_mastery": 80,
+    "expected_status": "mastered"
+  },
+  {
+    "name": "planned-mastery",
+    "expected_cards": 4,
+    "expected_mastery": {"card-001": 60, "card-002": 80, "card-003": 45, "card-006": 25}
+  }
+]

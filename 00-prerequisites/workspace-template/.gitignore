@@ -1,0 +1,20 @@
+# 密钥与本地配置：绝不提交
+.env
+.env.*
+!.env.example
+
+# 虚拟环境
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# 运行产物与日志
+*.log
+out/
+data/*.tmp

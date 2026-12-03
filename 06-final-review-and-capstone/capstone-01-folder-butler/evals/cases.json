@@ -1,0 +1,23 @@
+[
+  {
+    "name": "default-plan",
+    "expected_files": 9,
+    "expected_actions": 9,
+    "expected_issues": 5,
+    "expected_skipped": 0,
+    "expected_status": "planned"
+  },
+  {
+    "name": "targets-are-safe",
+    "expected_files": 9,
+    "expected_actions": 9,
+    "require_archive_prefix": true,
+    "preserve_suffix": true
+  },
+  {
+    "name": "targets-are-normalized",
+    "expected_files": 9,
+    "expected_actions": 9,
+    "require_normalized_names": true
+  }
+]

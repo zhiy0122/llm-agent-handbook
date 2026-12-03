@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "notes-reporter"
+version = "0.1.0"
+description = "本地零散笔记整理与周报自动生成助手"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6",
+    "mcp>=2.0,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools]
+py-modules = ["workflow", "models", "generator", "evaluator", "mcp_client"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

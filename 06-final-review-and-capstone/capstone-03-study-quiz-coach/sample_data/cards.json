@@ -1,0 +1,50 @@
+[
+  {
+    "id": "card-001",
+    "topic": "Workflow 与 Agent 的边界",
+    "question": "请用自己的话说明：什么时候应该用固定 Workflow，什么时候才需要自主 Agent？",
+    "answer_keywords": ["workflow", "agent", "路径", "枚举"],
+    "difficulty": "medium",
+    "tags": ["workflow", "agent"]
+  },
+  {
+    "id": "card-002",
+    "topic": "MCP 三大原语",
+    "question": "MCP 的三大原语分别是什么？各自适合暴露什么能力？",
+    "answer_keywords": ["mcp", "tools", "resources", "prompts"],
+    "difficulty": "easy",
+    "tags": ["mcp", "protocol"]
+  },
+  {
+    "id": "card-003",
+    "topic": "Skill 的渐进式披露",
+    "question": "为什么 Skill 不把所有参考文档一次性塞进上下文？渐进式披露解决什么问题？",
+    "answer_keywords": ["skill", "渐进式披露", "上下文", "scripts"],
+    "difficulty": "medium",
+    "tags": ["skill", "context"]
+  },
+  {
+    "id": "card-004",
+    "topic": "护栏与人工确认",
+    "question": "输入护栏、输出护栏与人工确认分别拦住什么风险？",
+    "answer_keywords": ["guardrail", "输入", "输出", "确认"],
+    "difficulty": "hard",
+    "tags": ["guardrail", "hitl"]
+  },
+  {
+    "id": "card-005",
+    "topic": "上下文注意力预算",
+    "question": "为什么提示词不是越长越好？注意力预算说明什么？",
+    "answer_keywords": ["上下文", "注意力预算", "提示词", "重点"],
+    "difficulty": "medium",
+    "tags": ["prompt", "context"]
+  },
+  {
+    "id": "card-006",
+    "topic": "Eval 与回归",
+    "question": "为什么改了提示词之后必须跑 Eval？它和单元测试的分工是什么？",
+    "answer_keywords": ["eval", "回归", "用例", "单元测试"],
+    "difficulty": "easy",
+    "tags": ["eval", "quality"]
+  }
+]

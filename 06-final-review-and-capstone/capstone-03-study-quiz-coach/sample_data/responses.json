@@ -1,0 +1,32 @@
+[
+  {
+    "card_id": "card-001",
+    "explanation": "我觉得差不多就是看心情，能用就用，说不太清楚。",
+    "followup": "固定 Workflow 适合路径能提前枚举的任务；只有当下一步无法预先写死、需要现场探索时，才使用自主 Agent。"
+  },
+  {
+    "card_id": "card-002",
+    "explanation": "MCP 暴露 tools 供模型调用动作，resources 提供可读数据，prompts 是可复用的提示词模板。",
+    "followup": "补充：tools 有副作用需要权限控制，resources 通常只读，prompts 供用户主动选用。"
+  },
+  {
+    "card_id": "card-003",
+    "explanation": "Skill 就是把文档全部放进上下文里，让模型自己看。",
+    "followup": "Skill 通过渐进式披露先只加载名称和描述，命中后再读正文，scripts 也按需执行，避免上下文被塞满。"
+  },
+  {
+    "card_id": "card-004",
+    "explanation": "护栏拦风险，确认拦责任。",
+    "followup": "输入护栏拦脏数据，输出护栏拦高风险承诺，人工确认拦不可逆副作用。"
+  },
+  {
+    "card_id": "card-005",
+    "explanation": "上下文是有限预算，塞得越多模型注意力越分散，所以提示词要保留重点而不是越长越好。",
+    "followup": "注意力预算说明长上下文会让重点衰减，应该分层、裁剪、排序。"
+  },
+  {
+    "card_id": "card-006",
+    "explanation": "改提示词后跑 eval，可以用固定用例发现回归；单元测试看函数，eval 看整条流程。",
+    "followup": "Eval 用黄金用例守住端到端行为，单元测试守住模块契约。"
+  }
+]

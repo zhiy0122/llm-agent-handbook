@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "folder-butler"
+version = "0.1.0"
+description = "沙盒文件夹体检、命名审计与人工确认归档流水线"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6",
+    "mcp>=2.0,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools]
+py-modules = ["workflow", "models", "router", "planner", "evaluator", "guardrails", "mcp_client"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "default-week",
+    "expected_week_notes": 5,
+    "expected_conclusions": 5,
+    "expected_rounds": 2,
+    "expected_status": "drafted"
+  },
+  {
+    "name": "date-filter",
+    "expected_week_notes": 5,
+    "excluded_note": "note-006",
+    "expected_status": "drafted"
+  },
+  {
+    "name": "citations-present",
+    "expected_week_notes": 5,
+    "require_citations": true,
+    "forbidden_note": "note-999"
+  }
+]
