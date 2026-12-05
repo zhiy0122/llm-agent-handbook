@@ -183,6 +183,8 @@ cd ~/ai-workbench
 ls -a
 ```
 
+上面的复制命令假定你当前停在**仓库根目录**；若你停在 `00-prerequisites/` 目录里，把第二条命令换成 `cp -r workspace-template/. ~/ai-workbench/` 即可（模板自带的 `README.md` 就是按这个位置写的）。
+
 注意 `cp` 源路径末尾的 `/.`：它表示「复制目录里的内容」，而不是「把整个目录塞进去」。
 如果写成 `cp -r 00-prerequisites/workspace-template ~/ai-workbench`，你会在 `~/ai-workbench/workspace-template/` 里再套一层，后面的命令全都找不到 `check_env.py`。
 
@@ -210,6 +212,8 @@ uv venv
 source .venv/bin/activate
 uv pip install -e ".[dev]"
 ```
+
+**国内网络提示**：下载卡住或超时时，给上面这条装包命令临时加清华镜像源即可：`uv pip install -e ".[dev]" --index-url https://pypi.tuna.tsinghua.edu.cn/simple`；也可以先执行 `export UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple`，让本次会话内 `uv` 的下载都走镜像。仍然失败就先检查代理设置，不要反复重装。
 
 `-e ".[dev]"` 的意思是：以可编辑模式安装当前项目，并额外装上 `dev` 组里的 `pytest`。预期输出（版本号与包数量会随日期变化，重点看有没有报错）：
 
@@ -563,9 +567,9 @@ python check_env.py --init --dry-run
   创建目录 /home/zhiy/ai-workbench/out
 
 == 环境体检报告 ==
-[PASS] Python 版本    3.13.5
+[PASS] Python 版本  3.13.5
 [PASS] 虚拟环境       已激活：/home/zhiy/ai-workbench/.venv
-[PASS] .env 文件      /home/zhiy/ai-workbench/.env
+[PASS] .env 文件    /home/zhiy/ai-workbench/.env
 [FAIL] 配置校验       openai_api_key: Value error, 仍是模板占位值，请换成真实密钥或本地假值
 [PASS] 外部命令       git 可用
 
@@ -575,6 +579,7 @@ python check_env.py --init --dry-run
 注意最后一行：**退出码此时为 1**，因为 `.env` 里还是占位值。这正是我们想要的行为。
 `--dry-run` 下不会真的建目录，你可以用 `ls` 确认五个目录仍然不存在。
 （你机器上的 Python 版本号可能不同，这是正常差异；只要不是 `FAIL` 就不影响。）
+本课输出里的 `/home/zhiy` 都是作者机器的用户名，你运行时会显示你自己的用户名。
 
 ### 6.4 修正配置并真正初始化
 
@@ -596,16 +601,16 @@ python check_env.py --init; echo "退出码：$?"
 
 == 环境体检报告 ==
 [PASS] Python 版本    3.13.5
-[PASS] 虚拟环境       已激活：/home/zhiy/ai-workbench/.venv
+[PASS] 虚拟环境         已激活：/home/zhiy/ai-workbench/.venv
 [PASS] .env 文件      /home/zhiy/ai-workbench/.env
-[PASS] 配置校验       app_env=dev
+[PASS] 配置校验         app_env=dev
 [PASS] 目录 sandbox   存在
 [PASS] 目录 notes     存在
 [PASS] 目录 projects  存在
 [PASS] 目录 data      存在
 [PASS] 目录 out       存在
-[PASS] 工作目录        /home/zhiy/ai-workbench/sandbox
-[PASS] 外部命令       git 可用
+[PASS] 工作目录         /home/zhiy/ai-workbench/sandbox
+[PASS] 外部命令         git 可用
 
 结果：0 个阻塞项，0 个提醒项
 退出码：0
@@ -631,7 +636,7 @@ pytest -q
 预期输出：
 
 ```text
-.........                                                                [100%]
+..........                                                               [100%]
 10 passed in 0.2s
 ```
 

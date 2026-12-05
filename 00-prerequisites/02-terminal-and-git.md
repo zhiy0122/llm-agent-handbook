@@ -490,11 +490,11 @@ git config --global init.defaultBranch main
 
 ```bash
 cd ~/ai-lab/a/b/c
-cd ../../..
+cd ../..
 pwd
 ```
 
-预期输出 `/home/你的用户名/ai-lab/a`。三个 `..` 对应三层。
+预期输出 `/home/你的用户名/ai-lab/a`。两个 `..`：第一个从 `c` 退到 `b`，第二个从 `b` 退到 `a`。要点是数清「要退几级」，而不是数「建了几层」——站在 `c` 要到 `a`，中间隔着 `b` 和 `c` 两级，所以是两个 `..`。
 
 练习 2 的核心实现：
 

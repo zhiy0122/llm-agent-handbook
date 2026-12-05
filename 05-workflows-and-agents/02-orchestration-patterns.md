@@ -159,7 +159,7 @@
 真实系统通常是组合，而不是单选。本课实战项目的完整链路是：
 
 ```text
-护栏 → 路由 → 生成 → 评估 →（不通过）回炉 → 人工确认
+输入护栏 → 路由 → 生成 → 输出护栏 → 评估 →（不通过）回炉 → 人工确认
 ```
 
 这里同时用了路由、链式、评估回炉与 HITL。模式是积木，不是单选题。
@@ -319,7 +319,7 @@ python3 orchestration_demo.py
 
 ### 4.4 把并行改成带超时的扇入
 
-`ThreadPoolExecutor.map` 在某个任务卡住时会一直等，而且三路是串行等待。生产代码要给整批设一个统一截止时间，并允许部分失败：
+`ThreadPoolExecutor.map` 在某个任务卡住时会一直等，而且取结果按输入顺序串行等待——三路任务本身仍是并发执行的（4.2 节的「同时进行」说的就是这个），串行的只是「按输入顺序收结果」这一步。生产代码要给整批设一个统一截止时间，并允许部分失败：
 
 ```python
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout, as_completed

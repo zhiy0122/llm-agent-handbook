@@ -135,6 +135,8 @@ print(result.final_output)
 
 这段代码做了三件事：`triage` 判断意图；命中退款时把对话交给 `billing`；`billing` 调 `get_order_status` 拿事实再回答。
 
+注意这个示例默认请求 OpenAI 官方模型；本仓库实操主线用的 DeepSeek 等 OpenAI 兼容服务，需要先用 `set_default_openai_client` 把客户端指向兼容服务的 `base_url` 后再接入。本课先读懂结构即可，不要求现在跑通。
+
 **为什么工具函数的文档字符串很重要**：模型靠函数名、参数类型与 docstring 决定「什么时候调、传什么」。docstring 写成「查询」，模型只能猜；写成「根据订单号查询状态」，它才知道要传订单号。
 
 **为什么交接要配指令**：只写 `handoffs=[billing]`，主 Agent 不知道「什么时候该交」。指令里写清边界，交接才不会变成踢皮球。
@@ -154,7 +156,9 @@ Google Agent Development Kit（ADK）把「会思考的 Agent」和「控制流�
 | `ParallelAgent` | 并行执行子 Agent | 多个人同时干活 |
 | `LoopAgent` | 循环执行直到退出条件 | 反复打磨 |
 | `Runner` | 驱动执行、管理会话 | 调度台 |
-| `SessionService` | 保存会话与状态 | 档案柜 |
+| `BaseSessionService`（实现类如 `InMemorySessionService`） | 保存会话与状态 | 档案柜 |
+
+**版本提示（2026 实测 `google-adk` 2.x）**：`SequentialAgent`、`ParallelAgent`、`LoopAgent` 这三个工作流 Agent 类已被官方标记弃用，ADK 2.x 开始改用 `Workflow` 图编排 API（用 `Node`、`Edge`、`FunctionNode` 等构件显式建图）来取代它们。用新版运行下表涉及的概念或下文的 `SequentialAgent` 示例，会先看到一条 `DeprecationWarning`（提示 in favor of Workflow）；旧类眼下仍能运行，但未来版本会移除。「`LlmAgent` 负责思考、工作流 Agent 负责编排」这个概念分层不受影响，具体类名与迁移写法以官方文档为准。
 
 概念示意（需安装 `google-adk`；同样先理解分层，不要求现在跑通）：
 
@@ -190,7 +194,7 @@ pipeline = SequentialAgent(name="pipeline", sub_agents=[researcher, writer])
 | 核心抽象 | `Agent` + `Runner` + 工具 + 交接 | `LlmAgent` + 工作流 Agent + 工具 |
 | 编排风格 | 以 Agent 为中心，交接表达分流 | 以组合为中心，顺序/并行/循环显式建模 |
 | 多 Agent | `handoffs` 直接声明 | 子 Agent 组合成工作流 |
-| 会话状态 | 运行结果与上下文 | `Session` + `State` + `SessionService` |
+| 会话状态 | 运行结果与上下文 | `Session` + `State` + `BaseSessionService` |
 | 适合 | 对话式分流、工具调用密集 | 结构化多步流程、明确阶段 |
 | 注意 | 交接条件要写清 | 工作流与模型职责要分清 |
 

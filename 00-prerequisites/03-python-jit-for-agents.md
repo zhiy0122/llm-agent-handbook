@@ -368,6 +368,8 @@ python -c "import pydantic; print(pydantic.VERSION)"
 2.x.x
 ```
 
+输出里的 `/home/zhiy` 是作者机器的用户名，你运行时会显示你自己的用户名。
+
 如果 `which python` 还指向 `/usr/bin/python`，说明激活没成功，重新执行 `source .venv/bin/activate`。
 
 ### 4.2 第一步：一个文件跑通「类型 + 枚举 + Pydantic + 装饰器 + 生成器 + 异步」
@@ -601,7 +603,7 @@ except ValidationError as exc:
         print(err["loc"], err["type"], err["msg"])
 ```
 
-`loc` 是字段路径，`type` 是错误类型（如 `string_too_short`、`enum`），`msg` 是人话说明。把这三样打进日志，排查效率比看一整段红字高得多。
+`loc` 是字段路径，`type` 是错误类型（本课 `priority` 的 `Literal` 实测报 `literal_error`，`title` 长度不足报 `string_too_short`；0.1 课的 Enum 字段报的则是 `enum`），`msg` 是人话说明。把这三样打进日志，排查效率比看一整段红字高得多。
 
 #### 报错 4：`ModuleNotFoundError: No module named 'pydantic'`（明明刚装过）
 

@@ -60,7 +60,9 @@ def main(out_dir: Path | None = None) -> int:
 
         ok = all(checks)
         failures += 0 if ok else 1
-        rounds = len(result.cards[0].rounds) if result.cards else 0
+        # 轮次列取本次会话各卡的最大轮次：恒取第一张卡会把四条用例都显示成 1，
+        # 掩盖 card-001/card-003 的两轮追问；最大值能直接反映追问循环是否触发。
+        rounds = max((len(item.rounds) for item in result.cards), default=0)
         print(
             f"{case['name']:<24}{len(result.cards):>4}{rounds:>4}  {'PASS' if ok else 'FAIL'}"
         )

@@ -1,6 +1,6 @@
 # 零基础 AI Agent 全栈实战教程
 
-> **当前状态**：阶段 0~6 已全部交付并通过三方评审；全仓库 `python3 scripts/audit_phase.py --all` 为 **134 个文件、0 错误、0 警告**。
+> **当前状态**：7 个阶段已全部完成，每个阶段都以一个可离线运行的成品收尾。
 > 从「会跟聊天框说话」到「能独立做出带技能、工具与工作流的智能体」的完整中文教程。
 > 全部内容可离线复现、逐行可运行，不依赖任何付费账号也能跑通核心练习。
 
@@ -86,8 +86,7 @@
 [6B 笔记周报自动生成助手](06-final-review-and-capstone/capstone-02-notes-reporter/README.md) ·
 [6C 错题本智能出题与复盘教练](06-final-review-and-capstone/capstone-03-study-quiz-coach/README.md)
 
-> 蓝图中的「终极总成品 A / C / D」分别对应本页的 6A / 6B / 6C 目录序号；三者均已交付并通过阶段级评审。
-> 每个阶段的产物都要先通过自动化质检脚本，再通过三个独立子代理的三方评审，才会被打勾。
+> 三个终极成品相互独立，可以按需跳读；正文沿用的旧编号「成品 A / C / D」与本页 6A / 6B / 6C 一一对应。
 
 ---
 
@@ -169,14 +168,9 @@ Windows 读者请使用 **WSL2（Windows Subsystem for Linux，Windows 上的 Li
 
 ```text
 .
-├── AGENTS.md                 # 本仓库的协作宪法（给 AI 看的规则文件）
-├── prompt.md                 # 生成教程的主任务提示词
-├── START.md                  # 一句话口令启动备忘卡
 ├── README.md                 # 你正在读的总览
-├── PROGRESS.md               # 断点续传进度看板
 ├── GLOSSARY.md               # 全书术语中英对照词典
-├── scripts/
-│   └── audit_phase.py        # 自动化质检脚本
+├── AGENTS.md                 # 本仓库的协作宪法（给 AI 看的规则文件，也是阶段 2 的活教材）
 ├── 00-prerequisites/         # 阶段 0：前置地基
 ├── 01-structured-prompting/  # 阶段 1：结构化提示词与双 API
 ├── 02-agents-and-prompt-md/  # 阶段 2：AGENTS.md 与 prompt.md
@@ -184,8 +178,15 @@ Windows 读者请使用 **WSL2（Windows Subsystem for Linux，Windows 上的 Li
 ├── 04-mcp-protocol/          # 阶段 4：MCP 协议
 ├── 05-workflows-and-agents/  # 阶段 5：工作流与智能体
 ├── 06-final-review-and-capstone/  # 阶段 6：总复习与三大终极成品
-└── reviews/                  # 每个阶段的三方评审记录
+│
+├── prompt.md / START.md / PROGRESS.md  # ↓ 生产支撑文件：记录教程自己怎么被生成与验收，读者可忽略
+├── MAINTAINERS.md            #   写给维护者的生产与质检说明
+├── scripts/audit_phase.py    #   仓库自动化质检脚本
+└── reviews/                  #   生产过程中的评审存档
 ```
+
+「生产支撑」那四项与学习内容无关：**你不需要运行 `audit_phase.py`**，也不需要读 `prompt.md` 或 `PROGRESS.md`——
+它们是这套教程自己的脚手架。若你日后想改进或复刻这套教程，流程与工具说明都在 [MAINTAINERS.md](MAINTAINERS.md)。
 
 每一课都遵循同样的六段结构：**学习目标 → 术语表 → 核心原理 → 手把手实操 → 自检练习 → 下一课预告**。
 你可以把它当成一份「可执行的任务书」，而不是一篇需要从头读到尾的长文。
@@ -196,33 +197,20 @@ Windows 读者请使用 **WSL2（Windows Subsystem for Linux，Windows 上的 Li
 
 **节奏 A：完整跟学（推荐）**
 按阶段顺序读，每课的代码都亲手敲一遍或至少跑一遍，做完阶段实战再进下一阶段。
-每阶段结束前，用 `python3 scripts/audit_phase.py --phase <目录>` 自检。
+每阶段结束前，把阶段成品的验收清单逐条跑完——清单就写在每篇实战 README 的末尾。
 
 **节奏 B：按需取用**
 只关心某个问题，直接跳到对应阶段。例如「老板让我写一份能复用的提示词模板」→ 阶段 1；
 「我想让 AI 自动整理下载文件夹」→ 阶段 6 的成品 A（但请先读阶段 3、4）。
 
-**节奏 C：用 AI 带你学**
-把仓库交给 OpenCode 或 Claude Code，输入口令 `继续下一阶段`，它会读取 `PROGRESS.md` 定位进度。
-这也是本教程在示范的东西：**规则文件 + 进度看板 + 质检脚本**，就是让 AI 稳定干活的最小工程骨架。
+**节奏 C：让 AI 陪你学**
+把仓库交给 OpenCode 或 Claude Code 打开，让它当陪读：解释看不懂的代码、批改你的练习、回答术语疑问。
+这两个客户端会自动读取仓库根的 `AGENTS.md` 规则文件，所以回答口径会和教程保持一致——
+这正是阶段 2 教的「规则文件」在真实起作用。
 
 ---
 
-## 8. 质量如何保证
-
-每个阶段交付后必须通过两道关卡：
-
-1. **自动化质检**：`scripts/audit_phase.py` 检查文件完整性、汉字数下限、偷懒占位词、硬编码密钥、
-   `SKILL.md` Frontmatter、JSON 语法、相对链接断链、Python 语法编译。
-2. **三方独立评审**：零基础学习者代表、技术标准合规官、教学质检员三个隔离上下文的子代理各自打分，
-   全票 `PASS` 且均 ≥ 90 分才允许打勾。
-
-评审记录全部公开在 `reviews/` 目录，包含质检脚本的原始输出。你可以直接去看某个阶段为什么被打了回来——
-那些返工记录往往比正文更有信息量。
-
----
-
-## 9. 一句话开始
+## 8. 一句话开始
 
 打开 [阶段 0 第 1 课](00-prerequisites/01-text-formats.md)，或者先看看 [术语词典](GLOSSARY.md) 熟悉黑话。
 

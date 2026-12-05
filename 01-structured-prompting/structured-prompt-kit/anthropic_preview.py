@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     print("| 维度 | OpenAI 兼容 | Anthropic Messages |")
     print("| :--- | :--- | :--- |")
     print("| 端点 | `/v1/chat/completions` | `/v1/messages` |")
-    print("| 鉴权头 | `Authorization: Bearer <key>` | `x-api-key: <key>` + `anthropic-version` |")
+    print("| 鉴权头 | `Authorization: Bearer <key>` | `Authorization: Bearer <key>`（主推）或 `x-api-key`（旧式兼容），另加 `anthropic-version` |")
     print("| 版本头 | 无 | `anthropic-version`（当前 `2026-10-21`） |")
     print("| system | 放在 messages 里，role=system | 顶层 `system` 字段 |")
     print("| max_tokens | 兼容服务用 `max_tokens`；OpenAI 官方新推理模型要求 `max_completion_tokens` | 必填 |")

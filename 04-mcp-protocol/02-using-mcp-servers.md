@@ -157,6 +157,7 @@ MCP Server 是**可执行程序**，不是一段无害的文本。安装前至�
     "servers": {
       "company-search": {
         "type": "remote",
+        "oauth": false,
         "url": "https://mcp.example.com/mcp",
         "headers": {"Authorization": "Bearer {env:COMPANY_TOKEN}"}
       }
@@ -165,6 +166,7 @@ MCP Server 是**可执行程序**，不是一段无害的文本。安装前至�
 }
 ```
 
+**为什么要显式写 `"oauth": false`**：这个 Server 只认 Bearer 头凭证，背后没有 OAuth 授权服务器；不关掉 OAuth 自动发现，客户端可能先去跑一遍注定失败的发现流程，让你撞上意外的 OAuth 登录提示。凡是只用 API Key / Bearer 头鉴权的远程 Server，都建议显式关掉 OAuth 发现。
 **为什么用环境变量占位**：配置文件会被提交、被分享；令牌写死等于泄露。OpenCode 用 `{env:VAR}` 展开环境变量；不同客户端语法不同，以官方文档为准。
 **不这么做会引起什么错误**：令牌跟着 `opencode.json` 进了 Git 历史，换令牌之前一直是可用的。
 
@@ -194,12 +196,12 @@ MCP Server 是**可执行程序**，不是一段无害的文本。安装前至�
 
 | 客户端 | 配置位置 | 本地 Server | 远程 Server |
 | :--- | :--- | :--- | :--- |
-| OpenCode | `opencode.json` | `mcp.servers.<name>` | 同左，用 URL |
-| Claude Desktop | `claude_desktop_config.json` | `mcpServers.<name>` | 同左 |
+| OpenCode | `opencode.json` | `mcp.servers.<name>` | `mcp.servers.<name>` + `url` |
+| Claude Desktop | `claude_desktop_config.json` | `mcpServers.<name>` | Settings → Connectors 界面添加（自定义连接器），不写入该配置文件 |
 | Claude Code | 项目/用户设置 | 支持命令行添加 | 支持 HTTP |
 | Cursor | 设置界面/配置文件 | 支持 | 支持 |
 
-**为什么不能照抄另一家的 JSON**：顶层键、字段名、环境变量写法都可能不同。先看客户端文档，再把同一组参数翻译过去。
+**为什么不能照抄另一家的 JSON**：顶层键、字段名、环境变量写法都可能不同；Claude Desktop 甚至不收远程 Server 的 JSON——远程一律走 Settings → Connectors 界面添加自定义连接器，或借 `mcp-remote` 把远程服务桥接成本地进程再写配置。先看客户端文档，再把同一组参数翻译过去。
 
 ### 3.12 一次接入的最小检查表
 
@@ -222,7 +224,7 @@ MCP Server 是**可执行程序**，不是一段无害的文本。安装前至�
 
 OpenCode 支持 `opencode.jsonc`，可以在配置里写注释。注释适合标记「为什么加这个 Server」，但不适合写令牌。
 
-**为什么用 JSONC**：三个月后你会忘记某个 Server 是干什么的；一行注释比翻聊天记录快。**不要把令牌写进注释**，注释同样会被提交，也会出现在别人的编辑器里，甚至被截图发到群里，收都收不回来，只能换令牌止损，之前的日志也要一起清理，否则仍有泄露风险，审计也过不了，合规检查会直接打回，整改很麻烦。合规成本也会上升。
+**为什么用 JSONC**：三个月后你会忘记某个 Server 是干什么的；一行注释比翻聊天记录快。**不要把令牌写进注释**：注释同样会被提交、被分享，甚至被截图转发；一旦泄露，你只能换令牌止损、清理带令牌的历史日志，合规整改的成本也会一起找上门。
 
 ## 4. 手把手实操演示（跟着做，不要跳过）
 

@@ -20,7 +20,7 @@
 ## 2. 本课核心术语表（先搞懂黑话再出发）
 
 - **`AGENTS.md`**，指的是：放在仓库里、专门写给编码 Agent 看的常驻规则文件。它描述项目是什么、怎么跑、什么不能碰。人也能读，但第一读者是 AI。该约定由 Linux Foundation 下的 Agentic AI Foundation 托管。
-- **`CLAUDE.md`**，指的是：Claude Code 的原生规则文件。作用与 `AGENTS.md` 高度重合；Claude Code v2.1.277 起，在没有 `CLAUDE.md` 时也能直接读 `AGENTS.md`。两者同时存在时，需要明确「哪份是唯一事实来源」，否则内容会漂移。
+- **`CLAUDE.md`**，指的是：Claude Code 的原生规则文件。Claude Code 是 Anthropic 官方的终端编码 Agent，与 OpenAI Codex、OpenCode 同类。作用与 `AGENTS.md` 高度重合；Claude Code v2.1.277 起，在工作目录及其上级目录找不到 `CLAUDE.md` 时也能直接读 `AGENTS.md`。两者同时存在时，需要明确「哪份是唯一事实来源」，否则内容会漂移。
 - **`GEMINI.md`**，指的是：Gemini CLI 的同类约定文件。思想一致，文件名不同。
 - **`Rule Layering（规则叠加与冲突处理）`**，指的是：多个 `AGENTS.md` / `CLAUDE.md` 文件如何合并。注意它**不是** OpenAI 语境里的 `system / developer / user / tool` 指令层级；主流客户端多是拼接，未必替你裁决冲突。
 - **`Context Budget（上下文预算）`**，指的是：规则文件会占用模型每次调用的输入额度。写得越长，留给代码与任务的预算越少。
@@ -29,6 +29,7 @@
 - **`Single Source of Truth（单一事实来源）`**，指的是：同一份规则只维护一处，其他入口通过导入或链接指向它，避免两份文件各改各的。
 - **`Canonical URL（规范链接）`**，指的是：一篇文章的原始发布地址。文章被转载时，用它告诉搜索引擎「正版在这里」；审校时不允许随意改动。
 - **`Symbolic Link（软链接，俗称快捷方式）`**，指的是：一个指向另一个文件的特殊文件。打开它等于打开目标文件；删除链接不会删除目标。
+- **`OpenAI Codex（OpenAI 官方的终端编码 Agent，与 Claude Code、OpenCode 同类）`**，指的是：OpenAI 推出的编码智能体，有命令行与云端沙盒两种形态。它把 `AGENTS.md` 当作项目规则读取；本课的 32 KiB 默认上限、从根到叶拼接等行为描述，都以它的官方文档为来源。
 - **`32 KiB 默认上限`**，指的是：OpenAI Codex 对合并后规则文件体积的默认限制（可配置；1 KiB = 1024 字节）。超过之后，规则会被截断，模型只能看到一部分。
 
 ## 3. 核心原理与工程规范（不止知其然）
@@ -51,9 +52,11 @@
 | 客户端 | 首选文件 | 兼容行为 | 说明 |
 | :--- | :--- | :--- | :--- |
 | **OpenCode** | `AGENTS.md` | 同一目录没有 `AGENTS.md` 时读 `CLAUDE.md`；全局兜底可读 `~/.claude/CLAUDE.md` | 全局 + 工作区向上逐级加载，合并但不裁决冲突 |
-| **Claude Code** | `CLAUDE.md` | 没有 `CLAUDE.md` / `CLAUDE.local.md` 时，v2.1.277+ 直接读 `AGENTS.md`；`@path` 可导入 | 从根到当前目录拼接，不互相覆盖 |
+| **Claude Code** | `CLAUDE.md` | 工作目录及其上级目录中没有 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 时，v2.1.277+ 直接读 `AGENTS.md`；`@path` 可导入 | 从根到当前目录拼接，不互相覆盖 |
 | **Gemini CLI** | `GEMINI.md` | 上下文文件名可通过 `context.fileName` 配置 | 支持字符串或数组 |
 | **Cursor** | `.cursor/rules/` | 较新版本也支持 `AGENTS.md` | 以官方文档为准，别假设与 OpenCode 完全一致 |
+
+> 注：`CLAUDE.local.md` 是 Claude Code 的项目级个人补充说明文件（官方建议加入 `.gitignore`，不入库）；`.claude/CLAUDE.md` 是放在 `.claude/` 目录下的项目级说明，读取作用域与根目录 `CLAUDE.md` 相同。
 
 **为什么仍需要兼容入口**：不同客户端、不同版本、不同会话的读取行为并不一致。当客户端不能直接读 `AGENTS.md`，或者项目同时有 Claude 专属说明时，才需要 `@AGENTS.md` 或软链接。
 
@@ -87,6 +90,7 @@ project/backend/AGENTS.md         # 局部规则：只影响后端目录
 ```
 
 **为什么不能照搬「后写的规则一定覆盖前写的」这种样式表层叠直觉**：样式表有明确的层叠规则，而这些客户端只是把文件内容拼进上下文。两份规则矛盾时，模型可能任选一条执行，也可能两边都不遵守。
+**两家口径其实不一样**：`agents.md` 开放标准的 FAQ 采用「就近优先」语义——离被编辑文件最近的 `AGENTS.md` 优先，用户的聊天指令优先级最高；而 OpenCode 与 Claude Code 的官方文档明确「只拼接、不裁决冲突」，两份规则矛盾时模型可能任选一条执行。标准给出的是推荐语义，客户端描述的是实际行为，谁也不会替你强制执行。
 **正确做法**：在根规则里写一条显式的冲突裁决条款，例如「子目录规则与根规则冲突时，安全边界以根规则为准，其余以子目录为准」。但要知道，这只是**写给模型看的约定**，不是客户端的强制行为。
 
 **为什么需要目录级覆盖**：一个仓库里可能同时有 Python 后端和 TypeScript 前端，测试命令、格式化工具、依赖管理器完全不同。写成一份大规则，模型要在一堆无关条目里找相关的那条。

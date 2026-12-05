@@ -64,6 +64,11 @@ def scan_file(path: Path) -> list[Issue]:
 
         for link in LINK_RE.finditer(line):
             raw = link.group(1).strip()
+            # 两种形态先归一：尖括号包裹的路径剥掉首尾尖括号；
+            # 带引号标题的 `target.md "Optional Title"` 只取引号前的路径部分。
+            if raw.startswith("<") and raw.endswith(">"):
+                raw = raw[1:-1].strip()
+            raw = raw.split('"', 1)[0].strip()
             if not raw or raw.startswith(("#", "http://", "https://", "mailto:")):
                 continue
             target = raw.split("#", 1)[0].strip()

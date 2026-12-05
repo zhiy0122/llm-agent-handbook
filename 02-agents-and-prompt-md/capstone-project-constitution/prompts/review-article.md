@@ -18,9 +18,8 @@
 1. 只审这篇文章，不扩展到其他文章。
 2. 每条问题必须引用原文，不能只写「表达不清」。
 3. 事实类问题必须指出「缺什么来源」，不要替作者补一个来源。
-4. 不修改 frontmatter 的 `author`、`date`、`canonical`。
-5. 术语以 `docs/style-guide.md` 的表格为准。
-6. 安全边界以仓库根目录 `AGENTS.md` 为准；本任务单与它冲突时，以 `AGENTS.md` 为准。
+4. 术语以 `docs/style-guide.md` 的表格为准。
+5. 安全边界以仓库根目录 `AGENTS.md` 为准；本任务单与它冲突时，以 `AGENTS.md` 为准（如单独外发本单，请随附 `AGENTS.md` 的安全边界摘要）。
 
 ## 交付物
 

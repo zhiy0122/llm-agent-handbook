@@ -31,7 +31,7 @@
 
 ```text
 评估：<总分>/10 scores=<各维度> passed=<true/false>
-状态：<planned/pending_confirmation/applied/partial/blocked>
+状态：<planned/pending_confirmation/applied/partial/blocked/nothing_to_do>
 已归档：<数量>
 Trace：<路径>
 ```

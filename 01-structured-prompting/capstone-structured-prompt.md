@@ -48,6 +48,9 @@ structured-prompt-kit/
 │   ├── contract_excerpt.md
 │   └── study_notes.md
 ├── mock_responses.json        # 离线固定样本（不是真实模型输出）
+├── pyproject.toml             # 依赖声明（--live 模式装 openai 用）
+├── .env.example               # 环境变量占位模板（复制成 .env 填真实值）
+├── .gitignore                 # 保证 .env 与 out/ 不入库
 ├── tests/test_compare.py      # 9 条离线测试
 └── README.md
 ```
@@ -352,7 +355,7 @@ Anthropic 侧：
 四个必须记住的差异：
 
 1. **`system` 的位置**：OpenAI 放在 `messages` 里；Anthropic 放在顶层。
-2. **鉴权头**：OpenAI 用 `Authorization: Bearer`；Anthropic 用 `x-api-key` 加 `anthropic-version`。
+2. **鉴权**：两家都接受 `Authorization: Bearer <key>`（Anthropic 2026-10-21 版起官方主推，`x-api-key` 为旧式兼容头）；Anthropic 还必填 `anthropic-version`。Key 本身不通用——OpenAI 的 Key 调不了 Claude。
 3. **`max_tokens` 与命名**：Anthropic 必填；DeepSeek 等兼容服务用 `max_tokens`；OpenAI 官方新推理模型要求 `max_completion_tokens`，迁移时要注意。
 4. **消息角色**：Anthropic 只有 `user` / `assistant`；工具结果用 `user` 消息里的 `tool_result` 块回传，而不是独立的 `tool` 角色。
 
@@ -604,7 +607,7 @@ python3 compare.py; echo "退出码：$?"
 2. 在 `prompts/` 放 `complaint_plain.txt` 与 `complaint_structured.md`；
 3. 在 `scenarios.json` 增加 `complaint` 条目，`required` 写四个章节；
 4. 在 `mock_responses.json` 增加对应的离线样本；
-5. 运行 `python3 compare.py --scenario complaint`，确认 2 行输出、覆盖率正确。
+5. 运行 `python3 compare.py --scenario complaint`（`--scenario` 的合法值动态取自 `scenarios.json` 的键，新增场景不用改代码；名字拼错时会列出全部可用场景并以退出码 2 退出），确认 2 行输出、覆盖率正确。
 
 </details>
 

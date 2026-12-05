@@ -33,7 +33,7 @@ python3 compare.py --live --model deepseek-chat
 
 国内网络若安装超时，先换镜像源；仍然失败再检查代理设置，不要反复重装。
 
-`--live` 使用 **OpenAI 兼容接口**，所以 DeepSeek、OpenAI 或任何兼容服务都只需改 `OPENAI_BASE_URL` 与 `OPENAI_MODEL`。
+`--live` 使用 **OpenAI 兼容接口**，所以 DeepSeek、OpenAI 或任何兼容服务都只需改 `OPENAI_BASE_URL` 与 `OPENAI_MODEL`。一个边界：`compare.py` 固定发送 `temperature=0` 与 `max_tokens`，而 OpenAI o 系列/GPT-5 系推理模型仅接受默认 temperature（=1）并要求改用 `max_completion_tokens`——把 `OPENAI_MODEL` 指向这类推理模型会返回 400，本工具不适用它们。
 
 ## 双协议对照
 

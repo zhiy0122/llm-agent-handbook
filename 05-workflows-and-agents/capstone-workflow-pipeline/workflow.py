@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 
@@ -16,6 +17,16 @@ from router import route
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / "traces"
+
+# 与 models.Request.id 同一套字符集白名单：校验失败的行拿不到这份保证，写 Trace 前要再验一次
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+
+
+def _safe_trace_stem(raw_id: str) -> str:
+    """把未经 Pydantic 校验的行 id 变成安全的文件名主干，防止路径逃逸。"""
+    if SAFE_ID.fullmatch(raw_id):
+        return raw_id
+    return "rejected-" + hashlib.sha256(raw_id.encode("utf-8")).hexdigest()[:8]
 
 
 def _write_trace(trace_path: Path, events: list[dict]) -> None:
@@ -176,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             if isinstance(exc, ValidationError):
                 raw_len = len(json.dumps(row, ensure_ascii=False)) if isinstance(row, dict) else 0
                 _write_trace(
-                    Path(args.out) / f"{row_id}.jsonl",
+                    Path(args.out) / f"{_safe_trace_stem(row_id)}.jsonl",
                     [
                         {
                             "stage": "validation_rejected",
@@ -211,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     for item in rejected:
         print(f"拒绝 {item['id']:<12}{item['error']}")
     if rejected:
-        print(f"\n共 {len(results)} 个任务通过入口；{len(rejected)} 条被护栏拒绝，已跳过")
+        print(f"\n共 {len(results)} 个任务通过入口；{len(rejected)} 条被入口校验拒绝（含结构化校验与输入护栏），已跳过")
     else:
         print(f"\n共 {len(results)} 个任务；追踪文件写入 {args.out}")
     return 0 if results else 1

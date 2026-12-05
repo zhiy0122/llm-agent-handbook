@@ -57,6 +57,8 @@ markdown-doc-auditor/
 └── sample_data/             # 可选：演示与测试样本
 ```
 
+说明：本阶段成品没有用到 `assets/`——可选目录没用到就不建，这里的 `assets/` 行只是展示通用骨架。因此 §4.1 安装后的 `find` 输出只列出 5 个文件，并没有 `assets/`。
+
 四个部分的职责：
 
 | 部分 | 放什么 | 什么时候读 |
@@ -194,15 +196,22 @@ description: Audit Markdown files for heading structure, broken relative links, 
 ### 4.1 准备一个技能目录
 
 ```bash
+# OpenCode：新建 .opencode/skills/
 mkdir -p ~/ai-lab/skills-lab/.opencode/skills
 cd ~/ai-lab/skills-lab
 ```
 
-把本阶段的成品复制进去（路径按你的仓库位置调整）：
+把本阶段的成品复制进去（路径按你的仓库位置调整）。**先看清楚：两家客户端读的目录不一样**——OpenCode 读 `.opencode/skills/`（也会兼容读取 `.claude/skills/`）；Claude Code 只读 `.claude/skills/`，**不会**读 `.opencode/skills/`。按你用的客户端二选一：
 
 ```bash
+# 用 OpenCode 的读者：
 cp -r /path/to/model-tutorial/03-agent-skills/capstone-my-first-skill/markdown-doc-auditor .opencode/skills/
 find .opencode/skills -maxdepth 3 -type f | sort
+
+# 用 Claude Code 的读者：
+mkdir -p .claude/skills
+cp -r /path/to/model-tutorial/03-agent-skills/capstone-my-first-skill/markdown-doc-auditor .claude/skills/
+find .claude/skills -maxdepth 3 -type f | sort
 ```
 
 预期输出（文件顺序可能因系统排序不同，数量对即可）：
@@ -267,7 +276,7 @@ def main(skill_dir: Path) -> int:
 
     desc = meta.get("description", "")
     has_trigger = any(word in desc.lower() for word in ("use when", "when the user", "使用", "当用户"))
-    print(f"[{'PASS' if has_trigger else 'WARN'}] 描述包含触发条件")
+    print(f"[{'PASS' if has_trigger else 'FAIL'}] 描述包含触发条件")
     problems += 0 if has_trigger else 1
 
     return 1 if problems else 0
@@ -303,30 +312,33 @@ python3 .opencode/skills/markdown-doc-auditor/scripts/audit_markdown.py .opencod
 
 ### 4.4 在新会话里验证触发
 
-如果你使用 OpenCode 或 Claude Code，在 `~/ai-lab/skills-lab` 目录新开会话，输入：
+如果你使用 OpenCode 或 Claude Code，在 `~/ai-lab/skills-lab` 目录新开会话，输入（Claude Code 用户把路径里的 `.opencode` 换成 `.claude`）：
 
 ```text
-帮我检查 .opencode/skills/markdown-doc-auditor/sample_data/good.md 的标题结构和链接，发布前想确认没有断链。
+帮我 review（检查）.opencode/skills/markdown-doc-auditor/sample_data/good.md 的标题结构和链接，发布前想确认没有断链。
 ```
 
+这里带上 `review` 就是为了命中描述里的触发词——纯中文说法模型多半也能匹配，但按 §3.7 的检查口径，主动带触发词更稳。
+
 合格的表现是：模型先调用 `audit_markdown.py`，再根据输出解释问题，而不是直接列几条泛泛的建议。
-如果它没有使用技能，按下一节的四个原因逐一排查。
+如果它没有使用技能，按下一节的五个原因逐一排查。
 
 ### 4.5 常见报错排查
 
 #### 报错 1：技能装了但从不触发
 
-**四个高频原因**：
+**五个高频原因**：
 
 1. 路径层级不对（`skills/SKILL.md` 少了技能名目录）。
 2. `name` 与目录名不一致。
 3. `description` 只写「是什么」，没写「什么时候用」。
 4. 你的任务说法与描述里的触发词完全不搭，例如描述只写英文 `review`，你说「帮我看看」。
+5. 装进了另一个客户端的目录：Claude Code 只读 `.claude/skills/`，不读 `.opencode/skills/`（OpenCode 反过来能兼容读 `.claude/skills/`）。装错目录时客户端根本发现不了这个技能，前四条怎么查都查不出问题。
 
 **定位**：
 
 ```bash
-find .opencode/skills -maxdepth 3 -name SKILL.md
+find .opencode/skills .claude/skills -maxdepth 3 -name SKILL.md 2>/dev/null
 sed -n '1,6p' .opencode/skills/markdown-doc-auditor/SKILL.md
 ```
 

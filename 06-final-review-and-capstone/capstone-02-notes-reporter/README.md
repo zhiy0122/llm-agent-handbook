@@ -54,7 +54,7 @@
 
 图中的 **FastMCP Server** 是泛称：Python SDK 2.x 的类名已经改为 `MCPServer`（阶段 4 讲过这次改名），本项目的 `server/server.py` 实际导入并使用 `MCPServer`。
 
-这条链路有两个「能写文件」的位置：`save_report` 只写 `reports/week_YYYY-MM-DD.md`；原始笔记永远是只读。
+这条链路唯一会生成新文件的是 `save_report`（写 `reports/week_YYYY-MM-DD.md`）；Trace 审计文件只增不改，原始笔记永远是只读。
 
 ### 3.2 目录结构
 
@@ -77,7 +77,7 @@ capstone-02-notes-reporter/
 │       └── references/counting-rules.md
 ├── sample_data/
 │   ├── notes/                 # 6 篇笔记（1 篇在周报范围外）
-│   └── reports/               # 归档目录（默认为空）
+│   └── reports/               # 归档目录（默认为空，由 .gitkeep 占位）
 ├── evals/
 │   ├── cases.json
 │   └── run_evals.py
@@ -266,7 +266,7 @@ python3 -m pytest -q
 python3 workflow.py
 ```
 
-预期末尾：
+预期输出较长，先看开头（节选）：
 
 ```text
 # 个人笔记周报（2026-11-30 ~ 2026-12-06）
@@ -280,6 +280,15 @@ agent（1）、eval（1）、mcp（1）、meeting（1）、plan（1）、quality
 ### Agent 工作流拆分 [note-001]
 
 - 完成路由与评分的模块拆分，路由只负责分类，评分只负责质量判断。 [note-001]
+```
+
+中间依次是另外四篇笔记的摘要与五条「本周结论」。真实末尾输出是：
+
+```text
+## 下一步
+
+- 保留原始笔记，复盘时按引用回查原文。
+
 
 评估：10.0/10 scores={'grounding': 10, 'citation': 10, 'coverage': 10, 'stats': 10, 'length': 10} passed=True
 状态：drafted；轮次：2；归档：未归档；Trace：.../traces/run.jsonl
@@ -292,7 +301,7 @@ agent（1）、eval（1）、mcp（1）、meeting（1）、plan（1）、quality
 - [ ] 周报只包含 5 篇范围内笔记
 - [ ] `note-006` 不出现在摘要与结论中
 - [ ] 每条结论末尾都有 `[note-id]`
-- [ ] `sample_data/reports/` 仍为空
+- [ ] `sample_data/reports/` 仍没有周报文件
 
 ## 6. 里程碑 3：只读统计 Skill
 
@@ -308,7 +317,7 @@ python3 skills/note-stats/scripts/stats.py --root sample_data/notes
 python3 skills/note-stats/scripts/stats.py --root sample_data/notes --json
 ```
 
-输出较长，下面是节选（完整结果包含 6 篇笔记与 10 个标签）：
+输出较长，下面是节选（完整结果包含 6 篇笔记与 11 个标签；周报环节只统计本周范围内的 10 个）：
 
 ```json
 {
@@ -338,7 +347,7 @@ python3 skills/note-stats/scripts/stats.py --root sample_data/notes --json
 
 ## 7. 里程碑 4：最小权限 MCP Server
 
-Server 提供三个工具、两个资源、一个提示词：
+Server 提供四个工具、两个资源、一个提示词：
 
 | 类型 | 名称 | 作用 | 边界 |
 | :--- | :--- | :--- | :--- |
@@ -382,7 +391,7 @@ npx -y @modelcontextprotocol/inspector python3 server/server.py
 
 ### 7.2 验收点 4
 
-- [ ] 三个工具、两个资源、一个提示词都能列出
+- [ ] 四个工具、两个资源、一个提示词都能列出
 - [ ] 非法 id 与无引用内容被拒绝
 - [ ] 合法保存成功，重复保存被拒绝
 - [ ] 原始笔记未被修改
@@ -472,7 +481,7 @@ citations-present       5   5   2  PASS
 
 - [ ] Eval 退出码 `0`
 - [ ] 3/3 通过
-- [ ] `sample_data/reports/` 仍为空
+- [ ] `sample_data/reports/` 仍没有周报文件
 
 ### 9.2 Eval 失败时先看哪一层
 

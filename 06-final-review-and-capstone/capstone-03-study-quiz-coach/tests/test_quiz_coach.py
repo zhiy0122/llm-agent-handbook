@@ -67,8 +67,17 @@ def run_skill(arguments: list[str]) -> int:
 
 
 def test_interval_poor_is_one_day() -> None:
-    code = run_skill(["--last", "2026-12-04", "--quality", "poor", "--streak", "5"])
-    assert code == 0
+    import subprocess
+
+    process = subprocess.run(
+        [sys.executable, str(SKILL), "--last", "2026-12-04", "--quality", "poor", "--streak", "5", "--json"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    payload = json.loads(process.stdout)
+    assert payload["interval_days"] == 1
+    assert payload["next_review"] == "2026-12-05"
 
 
 def test_interval_good_with_streak() -> None:

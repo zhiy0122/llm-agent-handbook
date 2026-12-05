@@ -1,0 +1,23 @@
+# Python 运行产物（AGENTS.md §5：禁止入库）
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+node_modules/
+
+# 测试与静态检查缓存（跑过测试后重跑 audit_phase.py 前请先清理，避免计数漂移）
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 真实密钥永不入库：各子项目自带 .env.example 占位
+.env
+
+# 各实战项目运行时生成的输出目录（不入库，可随时删掉重跑）
+out/
+traces/
+
+# capstone-02 周报输出目录：忽略内容但保留空目录占位
+reports/*
+!reports/.gitkeep

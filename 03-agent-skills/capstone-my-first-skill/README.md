@@ -13,7 +13,7 @@
 - [ ] 写出一段能被正确触发的 `description`，并解释它为什么比正文更重要
 - [ ] 理解渐进式披露：发现、激活、执行三阶段各加载什么
 - [ ] 让脚本负责确定性检查，让模型负责解释与建议
-- [ ] 用 9 条离线测试验证脚本行为
+- [ ] 用 11 条离线测试验证脚本行为
 - [ ] 把技能安装进 OpenCode 与 Claude Code，并验证它真的会被触发
 
 ## 2. 本课核心术语表（先搞懂黑话再出发）
@@ -36,7 +36,7 @@
 capstone-my-first-skill/
 ├── README.md                          # 你正在读的交付说明
 ├── tests/
-│   └── test_audit_markdown.py         # 9 条离线测试
+│   └── test_audit_markdown.py         # 11 条离线测试
 └── markdown-doc-auditor/              # 技能本体，文件夹名 = name
     ├── SKILL.md                       # 唯一入口
     ├── scripts/
@@ -140,19 +140,21 @@ python3 -m pytest -q
 预期：
 
 ```text
-.........                                                                [100%]
-9 passed in 0.03s
+...........                                                              [100%]
+11 passed in 0.03s
 ```
 
-耗时随机器不同略有差异，关键是 `9 passed` 与退出码 `0`。
+耗时随机器不同略有差异，关键是 `11 passed` 与退出码 `0`。
 
-9 条测试覆盖：正常样本通过、坏样本报三类问题、断链、有效链接、未闭合围栏、围栏内链接忽略、JSON 输出与退出码、路径不存在、干净文件退出 0。
+11 条测试覆盖：正常样本通过、坏样本报三类问题、断链、有效链接、带引号标题的链接、尖括号链接、未闭合围栏、围栏内链接忽略、JSON 输出与退出码、路径不存在、干净文件退出 0。
+
+pytest 会在被测目录留下 `.pytest_cache/` 缓存目录（已被本仓库的 `.gitignore` 忽略，不会入库）；介意的话用 `python3 -m pytest -q -p no:cacheprovider` 跑测试，不落缓存。
 
 ### 4.3 验收点 1
 
 - [ ] 脚本对 `sample_data` 退出码为 `1`，且三类问题都出现
 - [ ] `good.md` 单独检查退出码为 `0`
-- [ ] 测试 9 条全部通过
+- [ ] 测试 11 条全部通过
 
 ### 4.4 为什么用 Python，而不是一段 bash
 
@@ -310,7 +312,7 @@ ls .claude/skills/markdown-doc-auditor/SKILL.md
 新开一个会话，输入：
 
 ```text
-帮我检查一下 03-agent-skills/capstone-my-first-skill/markdown-doc-auditor/sample_data/good.md 的结构和链接，发布前想确认没有断链。
+帮我 review（检查）一下 03-agent-skills/capstone-my-first-skill/markdown-doc-auditor/sample_data/good.md 的结构和链接，发布前想确认没有断链。
 ```
 
 观察两件事：
@@ -355,7 +357,7 @@ ls .claude/skills/markdown-doc-auditor/SKILL.md
 ### 8.1 验收点 5
 
 - [ ] 新规则有脚本实现、正文说明、清单条目、测试覆盖
-- [ ] 原来的 9 条测试仍然通过
+- [ ] 原来的 11 条测试仍然通过
 - [ ] `SKILL.md` 没有因此膨胀到两屏以上
 
 ### 8.2 一次扩展的完整改动清单
@@ -383,8 +385,8 @@ python3 -m pytest -q
 预期：
 
 ```text
-.........                                                                [100%]
-9 passed in 0.03s
+...........                                                              [100%]
+11 passed in 0.03s
 ```
 
 ### 9.2 阶段验收清单
@@ -392,7 +394,7 @@ python3 -m pytest -q
 - [ ] `SKILL.md` 的 `name` 与目录名一致，`description` 含触发条件
 - [ ] 脚本对坏样本退出码 `1`，对好样本退出码 `0`
 - [ ] `--json` 输出可被 `json.loads` 解析
-- [ ] 9 条测试全部通过
+- [ ] 11 条测试全部通过
 - [ ] 技能能安装进 OpenCode 或 Claude Code，并在新会话被触发
 - [ ] 安装前完成过一次脚本安全审查
 

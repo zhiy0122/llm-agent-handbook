@@ -38,7 +38,7 @@ def explain(need: Need) -> str:
 CASES = [
     Need("整理下载文件夹", reusable=True, external=True, steps=4, risk="high"),
     Need("把零散笔记汇总成周报", reusable=True, external=True, steps=5, risk="high"),
-    Need("根据错题本出题并追问", reusable=True, external=True, steps=6, autonomous=True, risk="medium"),
+    Need("根据错题本出题并追问", reusable=True, external=True, steps=6, autonomous=False, risk="medium"),
     Need("给一段文案改语气", steps=1, risk="low"),
     Need("回答一个通用知识问题", steps=1, risk="low"),
 ]

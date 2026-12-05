@@ -26,7 +26,7 @@
 - **`Top-K（前 K 个）`**，指的是：检索时只取相似度最高的前 K 条结果，常见取值 3~5。K 太大引入噪音，太小可能漏掉关键段落。
 - **`OpenAI-Compatible API（OpenAI 兼容接口）`**，指的是：沿用 OpenAI 请求/响应格式的服务，端点通常是 `/v1/chat/completions`。DeepSeek、本地推理引擎（如 vLLM）等大量服务都兼容它。
 - **`Messages API（Anthropic 消息接口）`**，指的是：Claude 官方接口，端点为 `/v1/messages`。`system` 是顶层字段，工具调用用 `tool_use` / `tool_result` 内容块。
-- **`x-api-key`**，指的是：Anthropic 用来传密钥的请求头。OpenAI 兼容接口用的是 `Authorization: Bearer <key>`，两者不能互换。
+- **`x-api-key`**，指的是：Anthropic 的旧式兼容鉴权头。当前（2026-10-21 版起）官方主推 `Authorization: Bearer <key>`，`x-api-key` 仍被接受；不能互换的是 **Key 本身**——OpenAI 的 Key 调不了 Claude。
 - **`SSE（Server-Sent Events，服务器推送事件）`**，指的是：一条 HTTP 长连接上持续下发事件的协议。流式输出基于它；MCP（Model Context Protocol，模型上下文协议，阶段 4 详讲）的 Streamable HTTP 传输也用到它。
 
 ## 3. 核心原理与工程规范（不止知其然）
@@ -147,7 +147,7 @@ RAG 的核心不是向量数据库，而是**先缩小范围，再让模型阅�
 | 维度 | OpenAI 兼容接口 | Anthropic Messages API |
 | :--- | :--- | :--- |
 | 端点 | `POST {base_url}/chat/completions` | `POST https://api.anthropic.com/v1/messages` |
-| 鉴权 | `Authorization: Bearer <key>` | `x-api-key: <key>` |
+| 鉴权 | `Authorization: Bearer <key>` | `Authorization: Bearer <key>`（当前官方主推）；`x-api-key: <key>` 为旧式兼容头，仍可用 |
 | 版本头 | 无 | `anthropic-version: 2026-10-21`（必填，取当前 API 版本） |
 | 系统规则 | `messages` 中 `role: "system"` | 顶层 `system` 字段 |
 | 消息角色 | `system` / `user` / `assistant` / `tool` | `user` / `assistant` |
@@ -155,10 +155,10 @@ RAG 的核心不是向量数据库，而是**先缩小范围，再让模型阅�
 | 模型请求工具 | `message.tool_calls[]` | `content[]` 中的 `tool_use` 块 |
 | 工具结果回传 | `role: "tool"` + `tool_call_id` | `user` 消息中的 `tool_result` 块 |
 | `max_tokens` | 兼容服务普遍接受；OpenAI 官方新推理模型要求 `max_completion_tokens` | **必填** |
-| `temperature` | 支持 | 当前 API（2026-10-21）已移除，发送会返回 400 |
+| `temperature` | 普通模型支持；OpenAI o 系列/GPT-5 系推理模型仅接受默认值 1，传其他值（含 0）会返回 400 | 当前 API（2026-10-21）已移除，发送会返回 400 |
 | 流式 | `stream: true`，SSE | `stream: true`，SSE |
 
-一个最常见的混用错误：把 Anthropic 的 `system` 放进 `messages`，得到一个 400；或者把 OpenAI 的 `Authorization` 头拿去请求 Claude，得到一个 401。
+一个最常见的混用错误：把 Anthropic 的 `system` 放进 `messages`，得到一个 400。鉴权头反而是两家里最像的部分——2026-10-21 版起 Anthropic 同样主推 `Authorization: Bearer <key>`（`x-api-key` 降为旧式兼容头）；真正不能互换的是 **Key 本身**：OpenAI 的 Key 调不了 Claude，反过来也一样。
 
 ### 3.6 两段可直接对照的请求
 
@@ -389,10 +389,10 @@ curl https://api.deepseek.com/v1/chat/completions \
 
 **401 只对应凭据问题**，常见原因有两个：
 
-1. 用 OpenAI 的 `Authorization` 头请求 Anthropic，或反过来。
+1. **Key 用错了服务商**：拿 OpenAI 的 Key 去调 Anthropic，或反过来。注意这不是「鉴权头格式写错」——2026-10-21 版起 Anthropic 同样接受 `Authorization: Bearer <key>`（官方主推），`x-api-key` 是旧式兼容头；不能互换的是 Key 本身。
 2. Key 从网页复制时带了换行或空格，或者已被吊销。
 
-**定位**：打印请求头（不要打印完整 Key），确认 Anthropic 请求里是 `x-api-key` 而不是 `Authorization`。
+**定位**：打印请求头（不要打印完整 Key），确认 Anthropic 请求里带的是你自己的 Anthropic Key，且值没有换行、没有多余空格——`Authorization` 与 `x-api-key` 两种头任选其一都行。
 
 > 如果漏了 `anthropic-version`，返回的是 **400 `invalid_request_error`**，不是 401。看到 400 时再检查版本头。
 

@@ -89,8 +89,10 @@ MCP 解决的就是这件事：把「工具怎么被 AI 调用」抽成一套标
 MCP 消息基于 JSON-RPC 2.0。下面用 SDK 2.3.0 实际协商的 `2025-11-25` 做示例；更新的 2026-07-28 规范把版本放进请求 `_meta`、用 `server/discover` 取代握手，本文仍以经典的 `initialize` 生命周期讲解，实际项目以客户端协商结果为准。
 
 ```json
-{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}}
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "demo-client", "version": "0.1.0"}}}
 ```
+
+按规范，`params` 里的 `capabilities` 与 `clientInfo` 也是必填：`capabilities` 示例先给空对象，正式客户端会在这里声明自己支持的功能（如 roots、sampling）；`clientInfo` 标识客户端的名称与版本。
 
 响应：
 

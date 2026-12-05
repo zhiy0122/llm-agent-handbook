@@ -44,6 +44,18 @@ def test_existing_link_passes(tmp_path: Path) -> None:
     assert audit.scan_file(path) == []
 
 
+def test_link_with_title_passes(tmp_path: Path) -> None:
+    write(tmp_path, "target.md", "# 目标\n")
+    path = write(tmp_path, "doc.md", "# 标题\n\n[指南](target.md \"Optional Title\")\n")
+    assert audit.scan_file(path) == []
+
+
+def test_angle_bracket_link_passes(tmp_path: Path) -> None:
+    write(tmp_path, "target.md", "# 目标\n")
+    path = write(tmp_path, "doc.md", "# 标题\n\n[指南](<target.md>)\n")
+    assert audit.scan_file(path) == []
+
+
 def test_unclosed_fence_detected(tmp_path: Path) -> None:
     path = write(tmp_path, "doc.md", "# 标题\n\n```bash\necho hi\n")
     issues = audit.scan_file(path)

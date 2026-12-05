@@ -9,7 +9,8 @@ Intent = Literal["proofread", "rewrite", "summarize"]
 
 
 class Request(BaseModel):
-    id: str = Field(min_length=1, max_length=40)
+    # id 会被拼进 Trace 文件名（如 t2.jsonl），字符集白名单在入口就挡住 "../" 之类路径逃逸
+    id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
     text: str = Field(min_length=10, max_length=2000)
     style: Style = "formal"
     audience: str = Field(default="通用读者", max_length=60)

@@ -181,6 +181,8 @@ total >= 6.0 -> fair
 
 **为什么先不接**：一旦模型参与评分，同一段复述可能得到不同分数，记忆更新就变成概率事件。先把选题、追问、间隔、写回跑稳；等要接模型时，只替换评估器输入，不动 MCP 与记忆结构。
 
+与总复习课（`01-full-stack-review.md`）的口径对齐：那边把本成品归类为**确定性多轮循环**，而不是 Agent——出题顺序按掌握度排序、追问文本固定、评分与间隔由规则计算，路径全部可枚举。「让模型动态出题与追问」留作升级方向，等固定追问覆盖不了真实错误类型时再接。
+
 ### 3.9 一次会话的完整时序
 
 以 `python3 workflow.py --apply --yes` 为例：
@@ -226,12 +228,15 @@ total >= 6.0 -> fair
 | `attempts` | ≥0 | 累计尝试次数 |
 | `status` | new/learning/mastered | 学习状态 |
 
-状态迁移只有两条：
+状态迁移有三条：
 
 ```text
+new --(首次复盘未达 mastered)--> learning
 new / learning --(mastery>=80 且 quality 为 good/excellent)--> mastered
 mastered --(quality 为 poor/fair)--> learning
 ```
+
+样本里的 `card-006` 走的就是第一条：新卡第一次复盘掌握度只到 25，状态从 `new` 变为 `learning`，下一轮继续排队。
 
 **为什么 `mastered` 不是永久标签**：一旦复述变差，必须降回 learning。永久标签会让「已掌握」变成一种安慰，而不是事实。
 **不这么做会引起什么错误**：卡片一旦标成 mastered 就再也不进到期队列，遗忘曲线被人为切断。
@@ -453,7 +458,7 @@ python3 workflow.py \
 cat /tmp/quiz-demo/traces/run.jsonl
 ```
 
-Trace 共 15 行，下面是节选；完整输出还包含另外 4 条卡的 `next_review` 事件与 `card-002` 的第一轮事件。
+Trace 共 14 行，下面是节选；完整输出还包含另外 4 条卡的 `next_review` 事件与 `card-002` 的第一轮事件。
 
 ```text
 {"stage": "select", "today": "2026-12-04", "due": 4, "elapsed_ms": 957.8}
@@ -497,15 +502,17 @@ python3 evals/run_evals.py
 
 ```text
 用例                        卡片  轮次  结果
-due-selection              4   1  PASS
-weak-answer-followup       4   1  PASS
-interval-schedule          4   1  PASS
-planned-mastery            4   1  PASS
+due-selection              4   2  PASS
+weak-answer-followup       4   2  PASS
+interval-schedule          4   2  PASS
+planned-mastery            4   2  PASS
 
 结果：4/4 通过
 ```
 
 四条用例分别检查：选题顺序与数量、弱答案触发追问、间隔与掌握度、计划态的四张卡掌握度。它们全部是 dry-run，不修改仓库样本。
+
+输出里的「轮次」列取本次会话各卡的最大轮次：追问正常触发时是 2；如果全表变成 1，说明没有任何卡进入第二轮追问，循环逻辑已被改坏。
 
 ### 9.1 验收点 6
 
@@ -581,4 +588,4 @@ planned-mastery            4   1  PASS
 这个成品把「错题本」从静态清单变成有状态的循环：薄弱先练、含糊追问、通过延长间隔、失败一天后重来。记录不再只反映你写过什么，而反映你最近真的掌握了什么。
 同样骨架可以换成单词、面试题、代码片段或概念卡片：换的是评分维度与间隔表，不变的是「选题 → 复述 → 追问 → 记忆更新」。
 
-至此，阶段 6 的三个终极成品都已交付。下一步是统一跑全仓库质检、执行三方评审，并完成总验收。
+至此，三个终极成品全部讲完。回头把总复习的选型决策树对照三个成品再走一遍——什么时候只用提示词就够、什么时候该上 Skill / MCP / Workflow——这套骨架就能迁移到你自己的任务上。

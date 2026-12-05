@@ -188,6 +188,13 @@ def test_request_validation() -> None:
         Request(id="x", text="太短")
 
 
+def test_request_id_rejects_path_characters() -> None:
+    # id 会被拼进 Trace 文件路径，"../escape" 可写出目录之外、"sub/escape" 会创建子目录，必须在入口拒绝
+    for bad_id in ("../escape", "sub/escape"):
+        with pytest.raises(ValidationError):
+            make_request(id=bad_id)
+
+
 def test_evals_script_passes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     sys.path.insert(0, str(ROOT / "evals"))
     import run_evals
@@ -223,7 +230,7 @@ def test_main_skips_rejected_rows(tmp_path: Path, capsys: pytest.CaptureFixture[
     out = capsys.readouterr().out
     assert code == 0
     assert "2 个任务通过入口" in out
-    assert "1 条被护栏拒绝" in out
+    assert "1 条被入口校验拒绝" in out
 
 
 def test_main_handles_malformed_row(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

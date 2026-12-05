@@ -50,7 +50,9 @@
   → FastMCP Server
        ├─ list_sandbox_files
        ├─ archive_file
-       └─ sandbox_summary
+       ├─ sandbox_summary
+       ├─ Resource folder://sandbox（沙盒概览）
+       └─ Prompt archive_review_prompt（归档复核模板）
   → traces/run.jsonl
 ```
 
@@ -121,25 +123,42 @@ capstone-01-folder-butler/
 
 **为什么「没有删除函数」比「删除前弹窗」更安全**：弹窗可以被脚本绕过，函数不存在则无法被调用。最小权限不是提示词，是代码事实。
 
-这些规则不是写在 README 里就生效，而是落在 `guardrails.py` 的三个函数里：
+这些规则不是写在 README 里就生效，而是落在 `guardrails.py` 里。下面是它的完整源码，与仓库文件逐字一致：
 
 ```python
+from __future__ import annotations
+
+from pathlib import Path
+
+
+class GuardrailError(ValueError):
+    pass
+
+
 def ensure_inside(root: Path, relative: str) -> Path:
+    """把相对路径解析到 root 内，拒绝绝对路径与 ../ 越界。"""
     raw = Path(relative)
     if raw.is_absolute():
         raise GuardrailError("只允许沙盒内的相对路径")
     if any(part == ".." for part in raw.parts):
         raise GuardrailError("路径不允许包含 ..")
+    root = root.resolve()
     target = (root / raw).resolve()
     if not target.is_relative_to(root):
         raise GuardrailError("路径越过沙盒边界")
     return target
 
+
 def check_source(root: Path, relative: str) -> Path:
     path = ensure_inside(root, relative)
+    if not path.exists():
+        raise GuardrailError(f"源文件不存在：{relative}")
+    if not path.is_file():
+        raise GuardrailError(f"源路径不是文件：{relative}")
     if path.is_symlink():
         raise GuardrailError(f"拒绝处理符号链接：{relative}")
     return path
+
 
 def check_target(root: Path, relative: str) -> Path:
     if not relative.startswith("archive/"):
@@ -150,7 +169,7 @@ def check_target(root: Path, relative: str) -> Path:
     return target
 ```
 
-**为什么先 `resolve` 再判断**：`../` 与符号链接都可能在解析后跳出沙盒；只看字符串前缀会被绕过。先解析成真实路径，再用 `is_relative_to` 比较，才可靠。
+**为什么先 `resolve` 再判断**：`../` 与符号链接都可能在解析后跳出沙盒；只看字符串前缀会被绕过。先解析成真实路径，再用 `is_relative_to` 比较，才可靠。注意 `root` 自己也要先 `resolve()`：如果传入的沙盒路径本身带符号链接，`root` 不解析而 target 解析，所有合法路径都会被误判越界。
 
 **为什么 `check_target` 还要检查 `archive/` 前缀**：即使路径在沙盒内，也不允许把文件移到 `sample_data/` 根目录或别的业务目录。归档只能进 `archive/`，这是一条更窄的规则。
 
@@ -365,13 +384,15 @@ python3 skills/folder-naming-auditor/scripts/audit_names.py --root sample_data -
 
 ## 7. 里程碑 4：最小权限 MCP Server
 
-Server 暴露三个工具：
+Server 提供三个工具、一个资源、一个提示词：
 
-| 工具 | 作用 | 边界 |
-| :--- | :--- | :--- |
-| `list_sandbox_files` | 列出沙盒内普通文件 | 只读，不返回内容 |
-| `archive_file` | 移动到 `archive/` | 拒绝越界、覆盖、符号链接 |
-| `sandbox_summary` | 文件数、字节数、已归档数 | 只读 |
+| 类型 | 名称 | 作用 | 边界 |
+| :--- | :--- | :--- | :--- |
+| Tool | `list_sandbox_files` | 列出沙盒内普通文件 | 只读，不返回内容 |
+| Tool | `archive_file` | 移动到 `archive/` | 拒绝越界、覆盖、符号链接 |
+| Tool | `sandbox_summary` | 文件数、字节数、已归档数 | 只读 |
+| Resource | `folder://sandbox` | 沙盒概览，JSON 字符串 | 只读 |
+| Prompt | `archive_review_prompt` | 归档前人工复核任务模板 | 可复用 |
 
 启动方式：
 
@@ -395,7 +416,7 @@ npm config set registry https://registry.npmmirror.com
 
 在 Inspector 中依次测试：
 
-1. 列出工具，确认三个工具都在。
+1. 列出能力清单，确认三个工具、一个资源、一个提示词都在。
 2. 调 `list_sandbox_files`，应看到 9 个文件。
 3. 调 `sandbox_summary`，确认 `files` 与 `archived` 数量。
 4. 调 `archive_file`，`source="notes.md"`、`target="archive/docs/notes.md"`，确认返回 `moved: true`。
@@ -411,7 +432,7 @@ FOLDER_BUTLER_SANDBOX=/tmp/butler-inspector npx -y @modelcontextprotocol/inspect
 
 ### 7.2 验收点 4
 
-- [ ] 三个工具都能在 Inspector 中列出
+- [ ] 三个工具、一个资源、一个提示词都能在 Inspector 中列出
 - [ ] 正常移动成功
 - [ ] 覆盖被拒绝
 - [ ] `../` 越界被拒绝

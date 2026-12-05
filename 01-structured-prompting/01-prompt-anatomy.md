@@ -354,8 +354,8 @@ python3 -c "import os; from dotenv import load_dotenv; load_dotenv(); print(bool
 
 #### 报错 2：`openai.NotFoundError: 404`
 
-**原因**：`base_url` 写错，最常见的是漏了 `/v1`，或者把聊天接口地址整个填进了 `base_url`。
-**定位**：正确的 `base_url` 应该到版本号为止，例如 `https://api.deepseek.com/v1`；SDK（Software Development Kit，软件开发工具包）会自己拼 `/chat/completions`。
+**原因**：`base_url` 写错。多数 OpenAI 兼容服务需要 `/v1` 后缀；DeepSeek 官方文档明确 `https://api.deepseek.com` 与 `https://api.deepseek.com/v1` 两种写法都支持，但无论哪家，都不要把 `/chat/completions` 拼进 `base_url`。
+**定位**：稳妥的 `base_url` 写到版本号为止，例如 `https://api.deepseek.com/v1`；SDK（Software Development Kit，软件开发工具包）会自己拼 `/chat/completions`。
 **修复**：去掉末尾斜杠，确认服务商文档给出的根地址，不要自己加 `/chat/completions`。
 
 #### 报错 3：输出结构总是不对

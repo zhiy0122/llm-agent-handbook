@@ -187,7 +187,7 @@ def run(argv: list[str] | None = None, root: Path | None = None) -> int:
     load_env_file(base / ".env")
 
     parser = argparse.ArgumentParser(description="结构化提示词 vs 普通提示词对比")
-    parser.add_argument("--scenario", action="append", choices=["meeting", "contract", "study"], help="只跑指定场景，可重复")
+    parser.add_argument("--scenario", action="append", metavar="SCENARIO", help="只跑指定场景，可重复；合法值以 scenarios.json 的键为准")
     parser.add_argument("--live", action="store_true", help="真实调用 OpenAI 兼容接口")
     parser.add_argument("--dry-run", action="store_true", help="离线模式（默认行为，显式写出便于脚本标注）")
     parser.add_argument("--model", default=os.environ.get("OPENAI_MODEL", "deepseek-chat"))
@@ -198,6 +198,9 @@ def run(argv: list[str] | None = None, root: Path | None = None) -> int:
 
     scenarios = load_scenarios(base)
     selected = args.scenario or list(scenarios)
+    unknown = [name for name in (args.scenario or []) if name not in scenarios]
+    if unknown:
+        parser.error(f"未知场景：{', '.join(unknown)}；可用场景见 scenarios.json：{', '.join(scenarios)}")
     mock = load_json(base / "mock_responses.json")
 
     rows: list[dict[str, Any]] = []
