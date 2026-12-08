@@ -172,6 +172,9 @@ Windows 读者请使用 **WSL2（Windows Subsystem for Linux，Windows 上的 Li
 ├── GLOSSARY.md               # 全书术语中英对照词典
 ├── LICENSE.md                # 双许可总说明：文档 CC BY 4.0 / 代码 MIT
 ├── licenses/                 #   上述两个许可的完整法律文本（CC-BY-4.0.txt / MIT.txt）
+├── SUMMARY.md                # 在线书站（GitBook）的目录导航：把 7 个阶段组织成一本书
+├── CONTRIBUTING.md           # 贡献指南：怎么提勘误与新增内容
+├── CODE_OF_CONDUCT.md        # 社区行为准则
 ├── AGENTS.md                 # 本仓库的协作宪法（给 AI 看的规则文件，也是阶段 2 的活教材）
 ├── 00-prerequisites/         # 阶段 0：前置地基
 ├── 01-structured-prompting/  # 阶段 1：结构化提示词与双 API
@@ -232,10 +235,11 @@ Windows 读者请使用 **WSL2（Windows Subsystem for Linux，Windows 上的 Li
 
 ### 7.4 哪些文件不用读
 
-仓库里有两类东西：**教程正文**与**生产支撑**。后者是这套教程自己被生产出来时用的脚手架，与你的学习无关（完整说明见第 6 节）：
+仓库里的文件分三类：**教程正文**（你要学的）、**生产支撑**（教程自己被生产出来时用的脚手架，与学习无关，完整说明见第 6 节）和**社区治理**（开源协作用）：
 
 - 学习者直接忽略：`prompt.md`、`PROGRESS.md`、`START.md`、`MAINTAINERS.md`、`scripts/`、`reviews/`。
 - `LICENSE.md` 与 `licenses/` 是法律文件，只在你想复用或转发本教程内容时才需要读（第 10 节）。
+- `SUMMARY.md`（在线书站目录）、`CONTRIBUTING.md`（贡献指南）、`CODE_OF_CONDUCT.md`（行为准则），只在你想参与贡献时才需要读。
 
 ### 7.5 一条节奏建议
 
