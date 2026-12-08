@@ -1,0 +1,66 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+
+# GitBook Site Git Sync 配置：把仓库的 7 个阶段目录映射为站点的 7 个 space。
+# 根目录的散篇文件（README/GLOSSARY 等）与生产支撑目录（reviews/、scripts/）不参与映射，
+# 依据见仓库 README 第 6、7.4 节的「教程正文 / 生产支撑 / 社区治理」三分法。
+
+site:
+  title: 零基础 AI Agent 全栈实战教程
+  structure:
+    - type: space
+      key: space-phase-0-prerequisites
+      title: 阶段 0 · 前置地基
+      path: phase-0
+      default: true
+      content:
+        directory: ./00-prerequisites
+        language: zh
+
+    - type: space
+      key: space-phase-1-structured-prompting
+      title: 阶段 1 · 结构化提示词
+      path: phase-1
+      content:
+        directory: ./01-structured-prompting
+        language: zh
+
+    - type: space
+      key: space-phase-2-agents-md
+      title: 阶段 2 · 项目规则文件
+      path: phase-2
+      content:
+        directory: ./02-agents-and-prompt-md
+        language: zh
+
+    - type: space
+      key: space-phase-3-agent-skills
+      title: 阶段 3 · Agent Skills
+      path: phase-3
+      content:
+        directory: ./03-agent-skills
+        language: zh
+
+    - type: space
+      key: space-phase-4-mcp-protocol
+      title: 阶段 4 · MCP 协议
+      path: phase-4
+      content:
+        directory: ./04-mcp-protocol
+        language: zh
+
+    - type: space
+      key: space-phase-5-workflows-agents
+      title: 阶段 5 · 工作流与智能体
+      path: phase-5
+      content:
+        directory: ./05-workflows-and-agents
+        language: zh
+
+    - type: space
+      key: space-phase-6-final-capstone
+      title: 阶段 6 · 总复习与终极实战
+      path: phase-6
+      content:
+        directory: ./06-final-review-and-capstone
+        language: zh
